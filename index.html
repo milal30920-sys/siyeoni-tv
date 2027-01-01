@@ -573,10 +573,26 @@
       renderCarousel();
     }
 
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    let currentList = shuffle(videos);
+
+    function refreshCarouselOrder() {
+      const base = selectedCat === "전체" ? videos : videos.filter((v) => v.cat === selectedCat);
+      currentList = shuffle(base);
     }
 
     function renderChips() {
@@ -589,6 +605,7 @@
         b.textContent = cat;
         b.addEventListener("click", () => {
           selectedCat = cat;
+          refreshCarouselOrder();
           renderChips();
           renderCarousel();
           carousel.scrollTo({ left: 0, behavior: "smooth" });
@@ -596,18 +613,28 @@
         chipRow.appendChild(b);
       });
 
+      const shf = document.createElement("button");
+      shf.type = "button";
+      shf.className = "chip ghost";
+      shf.textContent = "🔀 섞기";
+      shf.addEventListener("click", () => {
+        refreshCarouselOrder();
+        renderCarousel();
+        carousel.scrollTo({ left: 0, behavior: "smooth" });
+      });
+      chipRow.appendChild(shf);
+
       const cfg = document.createElement("button");
       cfg.type = "button";
-      cfg.className = "chip ghost";
+      cfg.className = "chip";
       cfg.textContent = "⚙️ 타이머·추가";
       cfg.addEventListener("click", () => openGate(() => settingsModal.classList.add("open")));
       chipRow.appendChild(cfg);
     }
 
     function renderCarousel() {
-      const list = selectedCat === "전체" ? videos : videos.filter((v) => v.cat === selectedCat);
       carousel.innerHTML = "";
-      list.forEach((v) => {
+      currentList.forEach((v) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "vid-card" + (currentVideo && currentVideo.id === v.id ? " active" : "");
@@ -755,6 +782,7 @@
       document.getElementById("addTitle").value = "";
       document.getElementById("addCat").value = "";
       selectedCat = cat;
+      refreshCarouselOrder();
       renderChips();
       renderCarousel();
       settingsModal.classList.remove("open");
@@ -766,15 +794,17 @@
       videos = JSON.parse(JSON.stringify(DEFAULT_VIDEOS));
       saveVideos(videos);
       selectedCat = "전체";
+      refreshCarouselOrder();
       renderChips();
       renderCarousel();
       playVideo(videos[0], false);
       settingsModal.classList.remove("open");
     });
 
-    // 초기화: 첫 화면부터 썸네일 바 + 플레이어 바로 표시!
+    // 초기화: 첫 화면부터 랜덤 썸네일 바 + 플레이어 바로 표시!
+    refreshCarouselOrder();
     renderChips();
-    playVideo(videos[0], false);
+    playVideo(currentList[0], false);
   </script>
 </body>
 </html>
