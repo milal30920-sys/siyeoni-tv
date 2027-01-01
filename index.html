@@ -833,7 +833,7 @@
 
     function playVideo(v, autoplay = true) {
       currentVideo = v;
-      nowTitle.textContent = `${v.cat} · ${v.title}`;
+      nowTitle.textContent = v.title.startsWith(v.cat) ? v.title : `${v.cat} · ${v.title}`;
       ytFrame.src = buildUrl(v.id, autoplay);
       renderCarousel();
       if (isFs()) hideHudNow();
