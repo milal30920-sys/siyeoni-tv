@@ -8,17 +8,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="시연이 TV" />
-  <meta name="theme-color" content="#141016" />
+  <meta name="theme-color" content="#0f0c11" />
   <title>시연이 유튜브 리모컨</title>
   <style>
     :root {
-      --bg: #141016;
-      --panel: #1f1a22;
-      --panel-2: #2b2430;
+      --bg: #0f0c11;
+      --panel: #1a151e;
+      --panel-2: #28212e;
       --accent: #ff6b8b;
       --text: #ffffff;
-      --muted: #c8bccd;
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
     }
 
     * {
@@ -37,20 +36,21 @@
       overflow: hidden;
     }
 
-    /* 전체 화면을 세로 플렉스로 나눠서 위아래 잘림 원천 차단 */
     .app {
+      position: relative;
       width: 100vw;
       height: 100vh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
+      background: #000;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
     }
 
-    /* 1) 상단 슬림 바 */
+    /* 상단 바 */
     .topbar {
       flex-shrink: 0;
       display: flex;
@@ -58,9 +58,11 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      background: #18131b;
+      background: #161119;
       border-bottom: 1px solid var(--border);
       min-height: 48px;
+      z-index: 30;
+      transition: transform 0.22s ease, opacity 0.22s ease;
     }
 
     .brand {
@@ -75,11 +77,10 @@
       background: var(--accent);
       color: #fff;
       font-weight: 800;
-      font-size: 13px;
-      padding: 5px 10px;
+      font-size: 12px;
+      padding: 4px 9px;
       border-radius: 999px;
       flex-shrink: 0;
-      white-space: nowrap;
     }
 
     .now-title {
@@ -88,7 +89,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #fff;
     }
 
     .top-btns {
@@ -101,7 +101,7 @@
     .icon-btn {
       appearance: none;
       border: 1px solid var(--border);
-      background: var(--panel-2);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border-radius: 999px;
       padding: 7px 11px;
@@ -110,6 +110,8 @@
       cursor: pointer;
       white-space: nowrap;
       min-height: 34px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
 
     .icon-btn.on {
@@ -118,15 +120,12 @@
       border-color: #f59e0b;
     }
 
-    /* 2) 메인 영상 영역 (남은 공간 전부 차지, 절대 잘리지 않음) */
+    /* 메인 영상 영역 */
     .player-area {
       position: relative;
       flex: 1;
-      min-height: 180px;
+      min-height: 160px;
       background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     #ytFrame {
@@ -134,28 +133,137 @@
       height: 100%;
       border: 0;
       background: #000;
+      display: block;
     }
 
+    /* 터치 잠금 켜졌을 때만 전체 덮음 (기본 OFF → 광고 건너뛰기/유튜브 조작 가능) */
     .shield {
       position: absolute;
       inset: 0;
-      z-index: 5;
+      z-index: 12;
       background: transparent;
       display: none;
       cursor: pointer;
     }
-
     .shield.on { display: block; }
 
-    /* 3) 하단 유튜브 스타일 가로 썸네일 미리보기 바 */
+    /* 유튜브 가로 전체화면 전용: 하단 가장자리 스와이프/터치 핸들 */
+    .fs-edge-trigger {
+      display: none;
+      position: fixed;
+      left: 50%;
+      bottom: calc(6px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 25;
+      appearance: none;
+      border: 0;
+      background: rgba(0, 0, 0, 0.52);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .fs-edge-trigger::before {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 하단 유튜브 스타일 미리보기 선반 */
     .shelf {
       flex-shrink: 0;
       background: var(--panel);
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
+      z-index: 30;
+      transition: transform 0.24s ease, opacity 0.22s ease;
     }
 
+    /* === 유튜브 가로 전체화면 모드 (is-fs) === */
+    .app.is-fs {
+      padding: 0;
+    }
+
+    .app.is-fs .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 14px calc(14px + env(safe-area-inset-left));
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0));
+      border-bottom: 0;
+      opacity: 0;
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+
+    .app.is-fs.hud-open .topbar {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .app.is-fs .shelf {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 55%, rgba(0, 0, 0, 0.65) 85%, rgba(0, 0, 0, 0));
+      border-top: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      opacity: 0;
+      transform: translateY(105%);
+      pointer-events: none;
+    }
+
+    .app.is-fs.hud-open .shelf {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .app.is-fs:not(.hud-open) .fs-edge-trigger {
+      display: inline-flex;
+    }
+
+    /* 전체화면에서 상단·하단 안 눌리고 가볍게 깨우기 위한 우상단 미니 버튼 */
+    .fs-top-peek {
+      display: none;
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      right: calc(10px + env(safe-area-inset-right));
+      z-index: 25;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .app.is-fs:not(.hud-open) .fs-top-peek {
+      display: inline-flex;
+    }
+
+    /* 필터 칩 */
     .chip-row {
       display: flex;
       align-items: center;
@@ -165,14 +273,13 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-
     .chip-row::-webkit-scrollbar { display: none; }
 
     .chip {
       appearance: none;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: #eee;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(40, 33, 46, 0.9);
+      color: #fff;
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 13px;
@@ -181,24 +288,18 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-
     .chip.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
     }
-
     .chip.ghost {
       margin-left: auto;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.14);
     }
 
+    /* 가로 슬라이드 썸네일 */
     .carousel-wrap {
       padding: 2px 12px 10px;
-    }
-
-    .shelf.collapsed .carousel-wrap {
-      display: none;
     }
 
     .carousel {
@@ -210,24 +311,21 @@
       scroll-snap-type: x proximity;
       padding-bottom: 4px;
     }
-
-    .carousel::-webkit-scrollbar {
-      height: 5px;
-    }
+    .carousel::-webkit-scrollbar { height: 4px; }
     .carousel::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.25);
       border-radius: 999px;
     }
 
     .vid-card {
       appearance: none;
       border: 2px solid transparent;
-      background: #27202c;
+      background: rgba(32, 26, 38, 0.92);
       color: #fff;
       border-radius: 14px;
       padding: 0;
-      width: 176px;
-      min-width: 176px;
+      width: 172px;
+      min-width: 172px;
       flex-shrink: 0;
       overflow: hidden;
       text-align: left;
@@ -235,20 +333,14 @@
       scroll-snap-align: start;
       display: flex;
       flex-direction: column;
-      transition: transform 0.12s ease, border-color 0.15s ease;
     }
-
     @media (max-width: 600px) {
-      .vid-card {
-        width: 152px;
-        min-width: 152px;
-      }
+      .vid-card { width: 148px; min-width: 148px; }
     }
-
     .vid-card:active { transform: scale(0.96); }
     .vid-card.active {
       border-color: var(--accent);
-      background: #35253a;
+      background: rgba(64, 38, 58, 0.95);
     }
 
     .thumb-box {
@@ -258,26 +350,23 @@
       background: #0e0b10;
       overflow: hidden;
     }
-
     .thumb-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-
     .dur-badge {
       position: absolute;
       right: 6px;
       bottom: 6px;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 6px;
     }
-
     .cat-badge {
       position: absolute;
       left: 6px;
@@ -289,25 +378,23 @@
       padding: 2px 6px;
       border-radius: 6px;
     }
-
     .vid-title {
-      padding: 7px 9px 8px;
+      padding: 6px 8px 8px;
       font-size: 12px;
       font-weight: 700;
       line-height: 1.3;
-      height: 46px;
+      height: 44px;
       overflow: hidden;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
-      color: #f6f1f8;
     }
 
-    /* 타이머 / 부모님 모달 */
+    /* 타이머 종료 & 모달 */
     .full-overlay {
       position: fixed;
       inset: 0;
-      z-index: 50;
+      z-index: 60;
       background: rgba(18, 12, 20, 0.96);
       display: none;
       flex-direction: column;
@@ -322,7 +409,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 70;
       background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
@@ -380,22 +467,21 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- 상단 바 -->
+  <div id="app" class="app">
+    <!-- 상단 바 (전체화면에서는 자동 숨김 + 터치 시 반투명 오버레이로 등장) -->
     <header class="topbar">
       <div class="brand">
         <div class="logo">시연이 TV</div>
-        <div id="nowTitle" class="now-title">캐치! 티니핑 1화</div>
+        <div id="nowTitle" class="now-title">시연이 TV</div>
       </div>
       <div class="top-btns">
         <span id="timerLabel" style="font-size:12px; font-weight:800; color:#ff9bb0;"></span>
         <button id="lockBtn" class="icon-btn" type="button">🔓 잠금</button>
         <button id="fsBtn" class="icon-btn" type="button">⛶ 전체</button>
-        <button id="toggleShelfBtn" class="icon-btn" type="button">▼ 접기</button>
       </div>
     </header>
 
-    <!-- 메인 플레이어 -->
+    <!-- 메인 영상 -->
     <main class="player-area">
       <iframe
         id="ytFrame"
@@ -403,8 +489,12 @@
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
         referrerpolicy="strict-origin-when-cross-origin"
         allowfullscreen></iframe>
-      <div id="shield" class="shield" title="터치 잠금 켜짐"></div>
+      <div id="shield" class="shield" title="화면 터치 시 메뉴 열기"></div>
     </main>
+
+    <!-- 가로 전체화면에서 톡 치면 미리보기 슬라이드가 올라오는 유튜브식 핸들 -->
+    <button id="fsEdgeTrigger" class="fs-edge-trigger" type="button">미리보기</button>
+    <button id="fsTopPeek" class="fs-top-peek" type="button">↙ 나가기</button>
 
     <!-- 하단 유튜브 스타일 가로 썸네일 미리보기 -->
     <section id="shelf" class="shelf" aria-label="영상 미리보기 목록">
@@ -423,14 +513,13 @@
     <button id="overlayUnlockBtn" class="btn-primary" type="button" style="margin-top:8px;">부모님 확인으로 풀기</button>
   </div>
 
-  <!-- 부모님 설정/타이머 모달 -->
+  <!-- 부모님 설정/타이머 -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h3>⚙️ 타이머 · 영상 추가</h3>
         <button id="settingsClose" class="btn-sec" type="button">닫기</button>
       </div>
-
       <div>
         <label>⏱ 시청 타이머</label>
         <div class="timer-grid">
@@ -441,7 +530,6 @@
           <button class="btn-sec timer-chip" data-min="60" type="button">60분</button>
         </div>
       </div>
-
       <div>
         <label>➕ 유튜브 영상 URL 추가</label>
         <input id="addUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
@@ -463,7 +551,7 @@
     </div>
   </div>
 
-  <!-- 부모님 확인 모달 -->
+  <!-- 부모님 확인 -->
   <div id="gateModal" class="modal-backdrop">
     <div class="modal" style="max-width:340px;">
       <h3>👨‍👩‍👧 부모님 확인</h3>
@@ -478,7 +566,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "siyeoni_yt_remote_v5";
+    const STORAGE_KEY = "siyeoni_yt_remote_v6";
 
     const DEFAULT_VIDEOS = [
       // 티니핑TV 공식 한국어 본편
@@ -492,7 +580,7 @@
       { id: "DJ998RbjqqQ", cat: "티니핑", title: "캐치! 티니핑 52화 · 프린세스 베로니카", dur: "11:45" },
       { id: "yp9OikpYajs", cat: "티니핑", title: "레이서 하츄핑과 깡총핑의 탄생", dur: "11:32" },
 
-      // 유라야놀자 공식 한국어 단편 (안 나오던 채널 재생목록 교체!)
+      // 유라야놀자 공식 한국어 단편
       { id: "qRsyFq9zepc", cat: "유라야놀자", title: "유라야놀자 · 두바이 쫀득쿠키 집에서 만들기", dur: "12:30" },
       { id: "zLVxAjgXaQo", cat: "유라야놀자", title: "유라야놀자 · 벌레잡이식물 자연친구", dur: "02:02" },
 
@@ -509,20 +597,20 @@
       { id: "mVfNebiRkCE", cat: "콩순이", title: "콩순이 3기 7화 · 엄마를 도와요", dur: "10:12" },
       { id: "EfD8IbXNLeo", cat: "콩순이", title: "콩순이와 포미 · 말하는 캐리어 냉장고", dur: "03:34" },
 
-      // 캐리앤토이 (캐리와 친구들)
+      // 캐리앤토이
       { id: "ATwOrRIUX3E", cat: "캐리앤토이", title: "캐리 · 스프링캠프 포켓몬 숨바꼭질", dur: "16:11" },
       { id: "qqvnqTHWZ_E", cat: "캐리앤토이", title: "캐리 · 초대형 솜사탕 만들기 놀이", dur: "09:53" },
       { id: "sx-WizG0z2Y", cat: "캐리앤토이", title: "캐리 · 토이저러스 장난감 매장 구경", dur: "10:56" },
       { id: "WWwHRiqf9PA", cat: "캐리앤토이", title: "캐리 · 킨더조이 장난감 놀이", dur: "16:25" },
       { id: "-cjYK0eXb-A", cat: "캐리앤토이", title: "엘리 · 똑똑한 미미 컴퓨터", dur: "10:04" },
 
-      // 브레드이발소 공식
+      // 브레드이발소
       { id: "-RaoOoVGJ7s", cat: "브레드이발소", title: "브레드이발소 시즌5 · 5~6화 모아보기", dur: "1:03:56" },
       { id: "ZETZWheONY8", cat: "브레드이발소", title: "브레드이발소 본편 6화 · 윌크 이야기", dur: "06:59" },
       { id: "DrNz65Ub_DU", cat: "브레드이발소", title: "브레드이발소3 12화 · 금소시지 은소시지", dur: "11:20" },
       { id: "-Grv6OuQsRQ", cat: "브레드이발소", title: "브레드이발소 시즌3 · 100분 몰아보기", dur: "1:38:58" },
 
-      // 로보카폴리 TV 공식 한국어
+      // 로보카폴리
       { id: "PxLoMRSYKbs", cat: "로보카폴리", title: "로보카폴리 생활안전 · 배탈이 났을 땐?", dur: "20:41" },
       { id: "pc_Z9Q3iwnM", cat: "로보카폴리", title: "엠버 · 놀이터에서 안전하게 놀아요", dur: "06:12" },
       { id: "x4SYCdXHGHI", cat: "로보카폴리", title: "폴리 · 어두울 땐 밝은 옷을 입어요", dur: "06:40" }
@@ -541,38 +629,6 @@
 
     function saveVideos(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
 
-    let videos = loadVideos();
-    let selectedCat = "전체";
-    let currentVideo = videos[0];
-    let locked = false;
-    let timerEndAt = null;
-    let timerTick = null;
-    let gateExpected = 0;
-    let gateOnSuccess = null;
-
-    const ytFrame = document.getElementById("ytFrame");
-    const nowTitle = document.getElementById("nowTitle");
-    const chipRow = document.getElementById("chipRow");
-    const carousel = document.getElementById("carousel");
-    const shelf = document.getElementById("shelf");
-    const shield = document.getElementById("shield");
-    const lockBtn = document.getElementById("lockBtn");
-    const toggleShelfBtn = document.getElementById("toggleShelfBtn");
-    const timerLabel = document.getElementById("timerLabel");
-    const fullOverlay = document.getElementById("fullOverlay");
-
-    function buildUrl(id, autoplay) {
-      const origin = location.protocol.startsWith("http") ? `&origin=${encodeURIComponent(location.origin)}` : "";
-      return `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay ? 1 : 0}&playsinline=1&rel=0&hl=ko&cc_lang_pref=ko&controls=1&modestbranding=1&iv_load_policy=3${origin}`;
-    }
-
-    function playVideo(v, autoplay = true) {
-      currentVideo = v;
-      nowTitle.textContent = `${v.cat} · ${v.title}`;
-      ytFrame.src = buildUrl(v.id, autoplay);
-      renderCarousel();
-    }
-
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -582,17 +638,146 @@
       return a;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    let videos = loadVideos();
+    let selectedCat = "전체";
+    let currentList = shuffle(videos);
+    let currentVideo = currentList[0];
+    let locked = false;
+    let timerEndAt = null;
+    let timerTick = null;
+    let hudAutoHide = null;
+    let gateExpected = 0;
+    let gateOnSuccess = null;
+
+    const app = document.getElementById("app");
+    const ytFrame = document.getElementById("ytFrame");
+    const nowTitle = document.getElementById("nowTitle");
+    const chipRow = document.getElementById("chipRow");
+    const carousel = document.getElementById("carousel");
+    const shelf = document.getElementById("shelf");
+    const shield = document.getElementById("shield");
+    const lockBtn = document.getElementById("lockBtn");
+    const fsBtn = document.getElementById("fsBtn");
+    const fsEdgeTrigger = document.getElementById("fsEdgeTrigger");
+    const fsTopPeek = document.getElementById("fsTopPeek");
+    const timerLabel = document.getElementById("timerLabel");
+    const fullOverlay = document.getElementById("fullOverlay");
+
+    function buildUrl(id, autoplay) {
+      const origin = location.protocol.startsWith("http") ? `&origin=${encodeURIComponent(location.origin)}` : "";
+      return `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=${autoplay ? 1 : 0}&playsinline=1&rel=0&hl=ko&cc_lang_pref=ko&controls=1&modestbranding=1&iv_load_policy=3${origin}`;
     }
 
-    let currentList = shuffle(videos);
+    function isFs() {
+      return app.classList.contains("is-fs");
+    }
+
+    function showHudTemporarily(ms = 6000) {
+      if (!isFs()) return;
+      app.classList.add("hud-open");
+      clearTimeout(hudAutoHide);
+      hudAutoHide = setTimeout(() => {
+        app.classList.remove("hud-open");
+      }, ms);
+    }
+
+    function hideHudNow() {
+      clearTimeout(hudAutoHide);
+      app.classList.remove("hud-open");
+    }
+
+    // 전체화면 상태에서 오버레이 조작 중이면 자동 숨김 타이머 리셋
+    shelf.addEventListener("pointerdown", () => showHudTemporarily(7000));
+    shelf.addEventListener("scroll", () => showHudTemporarily(7000), { capture: true, passive: true });
+    document.querySelector(".topbar").addEventListener("pointerdown", () => showHudTemporarily(7000));
+
+    // 잠금 ON 상태에서는 화면 어디를 눌러도 오버레이 토글
+    shield.addEventListener("click", () => {
+      if (isFs()) {
+        if (app.classList.contains("hud-open")) hideHudNow();
+        else showHudTemporarily(6500);
+      }
+    });
+
+    fsEdgeTrigger.addEventListener("click", () => showHudTemporarily(6500));
+
+    async function lockLandscapeSafe() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (e) {}
+    }
+
+    function unlockOrientationSafe() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
+
+    async function enterFullscreen() {
+      const el = document.documentElement;
+      try {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } catch (e) {}
+      await lockLandscapeSafe();
+      app.classList.add("is-fs");
+      fsBtn.textContent = "↙ 나가기";
+      renderChips();
+      hideHudNow();
+    }
+
+    async function exitFullscreen() {
+      unlockOrientationSafe();
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (e) {}
+      app.classList.remove("is-fs");
+      hideHudNow();
+      renderChips();
+      fsBtn.textContent = "⛶ 전체";
+    }
+
+    fsBtn.addEventListener("click", () => {
+      if (isFs()) exitFullscreen();
+      else enterFullscreen();
+    });
+
+    fsTopPeek.addEventListener("click", () => exitFullscreen());
+
+    function onNativeFsChange() {
+      const nativeInFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!nativeInFs && isFs()) {
+        unlockOrientationSafe();
+        app.classList.remove("is-fs");
+        hideHudNow();
+        fsBtn.textContent = "⛶ 전체";
+      }
+    }
+    document.addEventListener("fullscreenchange", onNativeFsChange);
+    document.addEventListener("webkitfullscreenchange", onNativeFsChange);
+
+    function playVideo(v, autoplay = true) {
+      currentVideo = v;
+      nowTitle.textContent = `${v.cat} · ${v.title}`;
+      ytFrame.src = buildUrl(v.id, autoplay);
+      renderCarousel();
+      if (isFs()) hideHudNow();
+    }
 
     function refreshCarouselOrder() {
       const base = selectedCat === "전체" ? videos : videos.filter((v) => v.cat === selectedCat);
       currentList = shuffle(base);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function renderChips() {
@@ -609,6 +794,7 @@
           renderChips();
           renderCarousel();
           carousel.scrollTo({ left: 0, behavior: "smooth" });
+          if (isFs()) showHudTemporarily(7000);
         });
         chipRow.appendChild(b);
       });
@@ -621,15 +807,26 @@
         refreshCarouselOrder();
         renderCarousel();
         carousel.scrollTo({ left: 0, behavior: "smooth" });
+        if (isFs()) showHudTemporarily(7000);
       });
       chipRow.appendChild(shf);
 
       const cfg = document.createElement("button");
       cfg.type = "button";
       cfg.className = "chip";
-      cfg.textContent = "⚙️ 타이머·추가";
+      cfg.textContent = "⚙️";
+      cfg.title = "타이머·영상 추가";
       cfg.addEventListener("click", () => openGate(() => settingsModal.classList.add("open")));
       chipRow.appendChild(cfg);
+
+      if (isFs()) {
+        const hideBtn = document.createElement("button");
+        hideBtn.type = "button";
+        hideBtn.className = "chip";
+        hideBtn.textContent = "▼";
+        hideBtn.addEventListener("click", () => hideHudNow());
+        chipRow.appendChild(hideBtn);
+      }
     }
 
     function renderCarousel() {
@@ -652,7 +849,7 @@
       });
     }
 
-    // 잠금 (기본 OFF → 광고 건너뛰기/일시정지 바로 누를 수 있음, 켜면 오터치 방지)
+    // 잠금 (기본 OFF → 광고 건너뛰기/일시정지 가능)
     lockBtn.addEventListener("click", () => {
       if (locked) {
         openGate(() => {
@@ -667,69 +864,6 @@
         lockBtn.classList.add("on");
         lockBtn.textContent = "🔒 잠김";
       }
-    });
-
-    const fsBtn = document.getElementById("fsBtn");
-
-    function setShelfCollapsed(collapsed) {
-      shelf.classList.toggle("collapsed", collapsed);
-      toggleShelfBtn.textContent = collapsed ? "▲ 미리보기" : "▼ 접기";
-    }
-
-    async function lockLandscapeSafe() {
-      try {
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape");
-        }
-      } catch (e) {}
-    }
-
-    function unlockOrientationSafe() {
-      try {
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch (e) {}
-    }
-
-    fsBtn.addEventListener("click", async () => {
-      const el = document.documentElement;
-      const inFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!inFs) {
-        try {
-          if (el.requestFullscreen) await el.requestFullscreen();
-          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        } catch (e) {}
-        await lockLandscapeSafe();
-        setShelfCollapsed(true);
-        fsBtn.textContent = "↙ 나가기";
-      } else {
-        unlockOrientationSafe();
-        try {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } catch (e) {}
-        setShelfCollapsed(false);
-        fsBtn.textContent = "⛶ 전체";
-      }
-    });
-
-    function onFsChange() {
-      const inFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!inFs) {
-        unlockOrientationSafe();
-        fsBtn.textContent = "⛶ 전체";
-        setShelfCollapsed(false);
-      } else {
-        fsBtn.textContent = "↙ 나가기";
-      }
-    }
-
-    document.addEventListener("fullscreenchange", onFsChange);
-    document.addEventListener("webkitfullscreenchange", onFsChange);
-
-    toggleShelfBtn.addEventListener("click", () => {
-      setShelfCollapsed(!shelf.classList.contains("collapsed"));
     });
 
     // 타이머
@@ -846,14 +980,12 @@
       refreshCarouselOrder();
       renderChips();
       renderCarousel();
-      playVideo(videos[0], false);
+      playVideo(currentList[0], false);
       settingsModal.classList.remove("open");
     });
 
-    // 초기화: 첫 화면부터 랜덤 썸네일 바 + 플레이어 바로 표시!
-    refreshCarouselOrder();
     renderChips();
-    playVideo(currentList[0], false);
+    playVideo(currentVideo, false);
   </script>
 </body>
 </html>
