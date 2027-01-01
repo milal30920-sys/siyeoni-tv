@@ -669,18 +669,67 @@
       }
     });
 
-    document.getElementById("fsBtn").addEventListener("click", () => {
+    const fsBtn = document.getElementById("fsBtn");
+
+    function setShelfCollapsed(collapsed) {
+      shelf.classList.toggle("collapsed", collapsed);
+      toggleShelfBtn.textContent = collapsed ? "▲ 미리보기" : "▼ 접기";
+    }
+
+    async function lockLandscapeSafe() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (e) {}
+    }
+
+    function unlockOrientationSafe() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
+
+    fsBtn.addEventListener("click", async () => {
       const el = document.documentElement;
-      if (!document.fullscreenElement) {
-        (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch(() => {});
+      const inFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!inFs) {
+        try {
+          if (el.requestFullscreen) await el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } catch (e) {}
+        await lockLandscapeSafe();
+        setShelfCollapsed(true);
+        fsBtn.textContent = "↙ 나가기";
       } else {
-        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch(() => {});
+        unlockOrientationSafe();
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (e) {}
+        setShelfCollapsed(false);
+        fsBtn.textContent = "⛶ 전체";
       }
     });
 
+    function onFsChange() {
+      const inFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!inFs) {
+        unlockOrientationSafe();
+        fsBtn.textContent = "⛶ 전체";
+        setShelfCollapsed(false);
+      } else {
+        fsBtn.textContent = "↙ 나가기";
+      }
+    }
+
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+
     toggleShelfBtn.addEventListener("click", () => {
-      const collapsed = shelf.classList.toggle("collapsed");
-      toggleShelfBtn.textContent = collapsed ? "▲ 미리보기" : "▼ 접기";
+      setShelfCollapsed(!shelf.classList.contains("collapsed"));
     });
 
     // 타이머
