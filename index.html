@@ -8,16 +8,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="시연이 TV" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#fff6ef" />
   <title>시연이 유튜브 리모컨</title>
   <style>
     :root {
       --accent: #ff6b8b;
       --accent-dark: #e84e72;
-      --surface: rgba(255, 255, 255, 0.96);
+      --surface: rgba(255, 255, 255, 0.97);
       --text: #221c19;
       --muted: #6e6058;
-      --line: #efe2da;
     }
 
     * {
@@ -31,7 +30,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #000;
+      background: #141016;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       overflow: hidden;
@@ -48,15 +47,16 @@
       overflow: hidden;
     }
 
-    #player {
+    #ytFrame {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
+      background: #000;
     }
 
-    /* 영상 위 투명 터치 레이어 (클릭 시 메뉴 열기 + 유튜브 추천/링크 차단) */
+    /* 영상 위 투명 터치 레이어: 한 번 누르면 리모컨 열기 + 유튜브 추천/외국어 링크 차단 */
     .tap-layer {
       position: absolute;
       inset: 0;
@@ -65,45 +65,52 @@
       cursor: pointer;
     }
 
-    /* 아주 은은한 상단/하단 힌트 (잠시 보였다 사라짐) */
-    .peek-hint {
+    /* 우상단 작은 채널 열기 버튼 (영상 시청 중에도 항상 가볍게 보임) */
+    .float-pill {
       position: fixed;
-      left: 50%;
-      bottom: calc(20px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      z-index: 7;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.62);
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
+      z-index: 10;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.55);
       color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.35s ease;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
       backdrop-filter: blur(8px);
-      white-space: nowrap;
+      -webkit-backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .peek-hint.show { opacity: 1; }
+    .float-pill:active { transform: scale(0.95); }
 
-    /* 오버레이 리모컨 메뉴 (화면 클릭 시 표시) */
+    /* 전체화면 리모컨 오버레이 (첫 화면부터 열려 있어 검은 화면 방지!) */
     .drawer {
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: rgba(12, 10, 14, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: linear-gradient(160deg, rgba(255, 244, 236, 0.96), rgba(255, 236, 243, 0.95));
+      color: var(--text);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
       gap: 14px;
+    }
+
+    .drawer.playing-bg {
+      background: rgba(16, 12, 18, 0.78);
+      color: #fff;
     }
 
     .drawer.open {
@@ -127,33 +134,29 @@
     }
 
     .now-emoji {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.16);
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff8fab, #ff6b8b);
+      color: #fff;
       display: grid;
       place-items: center;
       font-size: 24px;
       flex-shrink: 0;
-    }
-
-    .now-text {
-      min-width: 0;
+      box-shadow: 0 6px 16px rgba(255, 107, 139, 0.3);
     }
 
     .now-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .now-sub {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
+      opacity: 0.75;
       margin-top: 2px;
+      font-weight: 600;
     }
 
     .top-actions {
@@ -165,9 +168,9 @@
 
     .pill-btn {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+      border: 1px solid rgba(34, 28, 25, 0.14);
+      background: #fff;
+      color: var(--text);
       border-radius: 999px;
       padding: 10px 14px;
       font-size: 13px;
@@ -177,14 +180,22 @@
       align-items: center;
       gap: 6px;
       min-height: 42px;
-      transition: transform 0.1s ease, background 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .drawer.playing-bg .pill-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
     .pill-btn:active { transform: scale(0.95); }
-    .pill-btn.active { background: var(--accent); border-color: var(--accent); }
-    .pill-btn.primary { background: #fff; color: #1c1614; border-color: #fff; }
+    .pill-btn.primary {
+      background: var(--accent) !important;
+      color: #fff !important;
+      border-color: var(--accent) !important;
+    }
 
-    /* 채널 그리드 */
     .drawer-mid {
       flex: 1;
       min-height: 0;
@@ -198,9 +209,9 @@
     .channel-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -213,45 +224,40 @@
 
     .ch-card {
       appearance: none;
-      border: 2px solid transparent;
-      border-radius: 22px;
-      padding: 16px 14px;
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      padding: 18px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
       text-align: left;
       cursor: pointer;
       color: var(--text);
-      min-height: 82px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      min-height: 92px;
+      box-shadow: 0 10px 24px rgba(80, 48, 36, 0.12);
       transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .ch-card:active { transform: scale(0.96); }
     .ch-card.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(255, 107, 139, 0.38), 0 10px 26px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 0 4px rgba(255, 107, 139, 0.28), 0 12px 26px rgba(80, 48, 36, 0.16);
     }
 
     .ch-emoji {
-      font-size: 32px;
+      font-size: 36px;
       line-height: 1;
       flex-shrink: 0;
     }
 
-    .ch-info {
-      min-width: 0;
-      flex: 1;
-    }
-
+    .ch-info { min-width: 0; flex: 1; }
     .ch-name {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
       word-break: keep-all;
     }
-
     .ch-sub {
       font-size: 12px;
       color: #5b4f48;
@@ -259,7 +265,6 @@
       font-weight: 600;
     }
 
-    /* 하단 컨트롤 바 */
     .drawer-bottom {
       display: flex;
       align-items: center;
@@ -271,41 +276,54 @@
     .ctrl-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 8px 12px;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 6px 10px;
       border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .drawer.playing-bg .ctrl-bar {
+      background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .ctrl-btn {
       appearance: none;
       border: 0;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
+      background: rgba(34, 28, 25, 0.08);
+      color: var(--text);
       border-radius: 999px;
-      padding: 12px 18px;
-      font-size: 15px;
+      padding: 11px 16px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      min-height: 48px;
-      min-width: 82px;
-      transition: transform 0.1s ease, background 0.15s ease;
+      min-height: 44px;
     }
 
-    .ctrl-btn:active { transform: scale(0.94); }
+    .drawer.playing-bg .ctrl-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
     .ctrl-btn.play {
-      background: var(--accent);
-      min-width: 112px;
+      background: var(--accent) !important;
+      color: #fff !important;
+      min-width: 108px;
     }
 
     .timer-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 6px;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 8px;
       border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .drawer.playing-bg .timer-row {
+      background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
@@ -313,26 +331,25 @@
       appearance: none;
       border: 0;
       background: transparent;
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--text);
       border-radius: 999px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       min-height: 36px;
     }
 
-    .timer-chip.active {
-      background: #fff;
-      color: #1c1614;
-    }
+    .drawer.playing-bg .timer-chip { color: #fff; }
+    .timer-chip.active { background: #221c19; color: #fff; }
+    .drawer.playing-bg .timer-chip.active { background: #fff; color: #221c19; }
 
-    /* 타이머 종료/오류 오버레이 */
+    /* 타이머 종료 오버레이 */
     .full-overlay {
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(22, 16, 22, 0.94);
+      background: rgba(22, 16, 22, 0.95);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -341,12 +358,10 @@
       padding: 28px;
       gap: 14px;
     }
-
     .full-overlay.show { display: flex; }
     .full-overlay .big-ico { font-size: 56px; }
     .full-overlay h2 { margin: 0; font-size: 26px; font-weight: 800; }
     .full-overlay p { margin: 0; max-width: 440px; color: rgba(255, 255, 255, 0.85); line-height: 1.5; font-size: 15px; }
-    .overlay-btns { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
 
     /* 모달 */
     .modal-backdrop {
@@ -359,9 +374,7 @@
       justify-content: center;
       padding: 16px;
     }
-
     .modal-backdrop.open { display: flex; }
-
     .modal {
       width: 100%;
       max-width: 520px;
@@ -376,10 +389,8 @@
       gap: 14px;
       user-select: text;
     }
-
     .modal h3 { margin: 0; font-size: 19px; font-weight: 800; }
     .modal p { margin: 0; font-size: 14px; color: var(--muted); }
-
     .field { display: grid; gap: 6px; }
     .field label { font-size: 13px; font-weight: 700; color: var(--text); }
     .field input {
@@ -393,19 +404,7 @@
       background: #fff;
       user-select: text;
     }
-
     .row-2 { display: grid; grid-template-columns: 1fr 96px; gap: 10px; }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #fff4ed;
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
     .btn-save {
       appearance: none;
       border: 0;
@@ -418,7 +417,6 @@
       cursor: pointer;
       min-height: 46px;
     }
-
     .btn-ghost {
       appearance: none;
       border: 1px solid #dfd3cb;
@@ -431,7 +429,6 @@
       cursor: pointer;
       min-height: 46px;
     }
-
     .list-manage { display: grid; gap: 8px; }
     .list-item {
       display: flex;
@@ -458,26 +455,31 @@
 </head>
 <body>
   <div class="stage">
-    <div id="player"></div>
+    <iframe
+      id="ytFrame"
+      title="시연이 유튜브 플레이어"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen></iframe>
     <div id="tapLayer" class="tap-layer" aria-label="화면 눌러서 채널 고르기"></div>
-    <div id="peekHint" class="peek-hint">화면을 톡 누르면 다른 영상 고를 수 있어요 👆</div>
+    <button id="openBtn" class="float-pill" type="button">📺 채널</button>
   </div>
 
-  <!-- 화면 터치 시 열리는 전체화면 리모컨 오버레이 -->
-  <div id="drawer" class="drawer" aria-hidden="true">
+  <!-- 첫 화면부터 열려 있는 채널 선택 오버레이 (누르면 바로 전체화면 재생!) -->
+  <div id="drawer" class="drawer open" aria-hidden="false">
     <div class="drawer-top">
       <div class="now-badge">
-        <div id="nowEmoji" class="now-emoji">💘</div>
-        <div class="now-text">
-          <div id="nowTitle" class="now-title">캐치! 티니핑 1기</div>
-          <div id="nowSub" class="now-sub">한국어 전용 · 외국어/쇼츠 차단</div>
+        <div id="nowEmoji" class="now-emoji">📺</div>
+        <div>
+          <div id="nowTitle" class="now-title">시연이 TV</div>
+          <div id="nowSub" class="now-sub">보고 싶은 채널을 눌러 주세요 · 외국어·쇼츠 차단</div>
         </div>
       </div>
 
       <div class="top-actions">
         <button id="fsBtn" class="pill-btn" type="button">⛶ 전체화면</button>
         <button id="settingsBtn" class="pill-btn" type="button">⚙️ 부모님</button>
-        <button id="closeDrawerBtn" class="pill-btn primary" type="button">▶ 계속 보기</button>
+        <button id="closeDrawerBtn" class="pill-btn primary" type="button" style="display:none;">▶ 계속 보기</button>
       </div>
     </div>
 
@@ -486,33 +488,29 @@
     </div>
 
     <div class="drawer-bottom">
-      <div class="ctrl-bar">
+      <div class="ctrl-bar" id="ctrlBar" style="display:none;">
         <button id="prevBtn" class="ctrl-btn" type="button">⏮ 이전</button>
         <button id="playPauseBtn" class="ctrl-btn play" type="button">⏸ 멈춤</button>
         <button id="nextBtn" class="ctrl-btn" type="button">다음 ⏭</button>
       </div>
 
       <div class="timer-row" aria-label="시청 타이머">
-        <button class="timer-chip" data-min="0" type="button">해제</button>
+        <button class="timer-chip" data-min="0" type="button">타이머 끔</button>
         <button class="timer-chip" data-min="15" type="button">15분</button>
         <button class="timer-chip" data-min="30" type="button">30분</button>
         <button class="timer-chip" data-min="45" type="button">45분</button>
         <button class="timer-chip" data-min="60" type="button">60분</button>
-        <span id="timerLabel" style="font-size:12px; font-weight:800; padding:0 8px; color:#ffd6e0;"></span>
+        <span id="timerLabel" style="font-size:12px; font-weight:800; padding:0 6px; color:#e84e72;"></span>
       </div>
     </div>
   </div>
 
-  <!-- 타이머 종료 / 오류 안내 오버레이 -->
+  <!-- 타이머 종료 화면 -->
   <div id="fullOverlay" class="full-overlay">
-    <div id="overlayIcon" class="big-ico">🌙</div>
-    <h2 id="overlayTitle">눈 쉬는 시간이에요!</h2>
-    <p id="overlayDesc">오늘 영상은 여기까지 볼까요? 잠깐 물 마시고 쉬어요.</p>
-    <div class="overlay-btns">
-      <button id="overlayNextBtn" class="pill-btn" type="button" style="display:none;">다음 편 재생</button>
-      <button id="overlayExtBtn" class="pill-btn" type="button" style="display:none;">유튜브에서 열기</button>
-      <button id="overlayUnlockBtn" class="pill-btn primary" type="button">부모님 확인으로 풀기</button>
-    </div>
+    <div class="big-ico">🌙</div>
+    <h2>눈 쉬는 시간이에요!</h2>
+    <p>약속한 시간이 끝났어요. 물 한 잔 마시고 잠깐 쉬어요!</p>
+    <button id="overlayUnlockBtn" class="pill-btn primary" type="button" style="margin-top:8px;">부모님 확인으로 풀기</button>
   </div>
 
   <!-- 부모님 확인 모달 -->
@@ -537,11 +535,6 @@
       <div style="display:flex; align-items:center; justify-content:space-between;">
         <h3>⚙️ 부모님 채널 관리</h3>
         <button id="settingsClose" class="btn-ghost" type="button" style="min-height:38px; padding:0 12px;">닫기</button>
-      </div>
-
-      <div class="toggle-row">
-        <span>영상 끝나면 다음 편 자동 재생</span>
-        <input id="autoNextToggle" type="checkbox" style="width:20px; height:20px;" />
       </div>
 
       <div class="field">
@@ -571,10 +564,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "siyeoni_yt_remote_v3";
-    const PREF_KEY = "siyeoni_yt_remote_prefs_v2";
+    const STORAGE_KEY = "siyeoni_yt_remote_v4";
 
-    // 검증된 한국어 공식 재생목록만 화이트리스트 등록 (아기상어/노래 모음 제외, 유라야놀자 공식 업로드 포함)
     const DEFAULT_ITEMS = [
       { id: "PLSAMBs4HHBS4PJfAhvTHOUAVrsbTY9wEJ", type: "playlist", name: "캐치! 티니핑 1기", sub: "공식 본편 52편", emoji: "💘", bg: "#ffe4ec" },
       { id: "PLSAMBs4HHBS6nCw481EZOAKkDZq0gpTN_", type: "playlist", name: "반짝반짝 티니핑", sub: "공식 본편 26편", emoji: "💎", bg: "#efe5ff" },
@@ -602,106 +593,72 @@
 
     function saveItems(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
 
-    function loadPrefs() {
-      try {
-        const raw = localStorage.getItem(PREF_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return { autoNext: true };
-    }
-
-    function savePrefs(p) { localStorage.setItem(PREF_KEY, JSON.stringify(p)); }
-
     let items = loadItems();
-    let prefs = loadPrefs();
-    let currentItem = items[0];
-    let player = null;
-    let playerReady = false;
-    let pendingLoad = null;
+    let currentItem = null;
+    let hasStarted = false;
     let isPlaying = false;
-    let drawerTimer = null;
-    let hintTimer = null;
     let timerEndAt = null;
     let timerTick = null;
     let timerLocked = false;
     let gateExpected = 0;
     let gateOnSuccess = null;
 
+    const ytFrame = document.getElementById("ytFrame");
     const tapLayer = document.getElementById("tapLayer");
-    const peekHint = document.getElementById("peekHint");
+    const openBtn = document.getElementById("openBtn");
     const drawer = document.getElementById("drawer");
     const channelGrid = document.getElementById("channelGrid");
     const nowEmoji = document.getElementById("nowEmoji");
     const nowTitle = document.getElementById("nowTitle");
     const nowSub = document.getElementById("nowSub");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const ctrlBar = document.getElementById("ctrlBar");
     const playPauseBtn = document.getElementById("playPauseBtn");
     const timerLabel = document.getElementById("timerLabel");
     const fullOverlay = document.getElementById("fullOverlay");
-    const overlayIcon = document.getElementById("overlayIcon");
-    const overlayTitle = document.getElementById("overlayTitle");
-    const overlayDesc = document.getElementById("overlayDesc");
-    const overlayNextBtn = document.getElementById("overlayNextBtn");
-    const overlayExtBtn = document.getElementById("overlayExtBtn");
-    const overlayUnlockBtn = document.getElementById("overlayUnlockBtn");
 
-    function getExternalUrl(item) {
-      if (!item) return "https://www.youtube.com";
-      return item.type === "playlist"
-        ? `https://www.youtube.com/playlist?list=${encodeURIComponent(item.id)}`
-        : `https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}`;
+    // 직접 YouTube embed URL 생성 (YT.Player 초기화 오류 원천 차단!)
+    function buildEmbedUrl(item) {
+      const origin = location.protocol.startsWith("http") ? `&origin=${encodeURIComponent(location.origin)}` : "";
+      const common = `autoplay=1&playsinline=1&rel=0&hl=ko&cc_lang_pref=ko&controls=1&iv_load_policy=3&modestbranding=1&enablejsapi=1${origin}`;
+      if (item.type === "playlist") {
+        return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(item.id)}&${common}`;
+      }
+      return `https://www.youtube.com/embed/${encodeURIComponent(item.id)}?${common}`;
     }
 
-    function showHint() {
-      peekHint.classList.add("show");
-      clearTimeout(hintTimer);
-      hintTimer = setTimeout(() => peekHint.classList.remove("show"), 3200);
+    function sendCmd(func, args) {
+      try {
+        ytFrame.contentWindow.postMessage(JSON.stringify({
+          event: "command",
+          func,
+          args: args || []
+        }), "*");
+      } catch (e) {}
     }
 
     function openDrawer() {
       if (timerLocked) return;
       drawer.classList.add("open");
       drawer.setAttribute("aria-hidden", "false");
-      peekHint.classList.remove("show");
-      resetDrawerAutoHide();
     }
 
     function closeDrawer() {
+      if (!hasStarted) return;
       drawer.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
-      clearTimeout(drawerTimer);
     }
 
-    function resetDrawerAutoHide() {
-      clearTimeout(drawerTimer);
-      drawerTimer = setTimeout(() => {
-        if (!document.getElementById("settingsModal").classList.contains("open") &&
-            !document.getElementById("gateModal").classList.contains("open")) {
-          closeDrawer();
-        }
-      }, 9000);
-    }
+    tapLayer.addEventListener("click", () => openDrawer());
+    openBtn.addEventListener("click", () => openDrawer());
+    closeDrawerBtn.addEventListener("click", () => closeDrawer());
 
-    // 영상 화면 어디든 한 번 클릭 → 리모컨 오버레이 열기
-    tapLayer.addEventListener("click", () => {
-      if (drawer.classList.contains("open")) {
-        closeDrawer();
-      } else {
-        openDrawer();
-      }
-    });
-
-    // 오버레이 빈 공간 클릭 시 닫기
     drawer.addEventListener("click", (e) => {
-      if (e.target === drawer || e.target.classList.contains("drawer-mid")) {
+      if (hasStarted && (e.target === drawer || e.target.classList.contains("drawer-mid"))) {
         closeDrawer();
-      } else {
-        resetDrawerAutoHide();
       }
     });
 
-    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
-
-    // 전체화면 API
     document.getElementById("fsBtn").addEventListener("click", () => {
       const el = document.documentElement;
       if (!document.fullscreenElement) {
@@ -709,14 +666,28 @@
       } else {
         (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch(() => {});
       }
-      resetDrawerAutoHide();
     });
 
-    function updateNowPlaying(item) {
+    function playItem(item) {
+      currentItem = item;
+      hasStarted = true;
+      isPlaying = true;
+      playPauseBtn.textContent = "⏸ 멈춤";
+      drawer.classList.add("playing-bg");
+      closeDrawerBtn.style.display = "inline-flex";
+      ctrlBar.style.display = "flex";
       nowEmoji.textContent = item.emoji || "📺";
       nowTitle.textContent = item.name;
-      nowSub.textContent = `${item.sub || "한국어 전용"} · 외국어/쇼츠 차단`;
+      nowSub.textContent = `${item.sub || "한국어 전용"} · 화면을 누르면 다른 채널 선택`;
+      ytFrame.src = buildEmbedUrl(item);
       renderChannels();
+      setTimeout(closeDrawer, 120);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     function renderChannels() {
@@ -733,160 +704,35 @@
             <div class="ch-sub">${escapeHtml(item.sub || "한국어 전용")}</div>
           </div>
         `;
-        btn.addEventListener("click", () => {
-          selectItem(item);
-          setTimeout(closeDrawer, 140);
-        });
+        btn.addEventListener("click", () => playItem(item));
         channelGrid.appendChild(btn);
       });
     }
 
-    function hideOverlay() {
-      fullOverlay.classList.remove("show");
-      overlayNextBtn.style.display = "none";
-      overlayExtBtn.style.display = "none";
-    }
-
-    function selectItem(item) {
-      currentItem = item;
-      hideOverlay();
-      updateNowPlaying(item);
-
-      if (!playerReady || !player) {
-        pendingLoad = item;
-        return;
-      }
-
-      if (item.type === "playlist") {
-        player.loadPlaylist({ listType: "playlist", list: item.id, index: 0, startSeconds: 0 });
-      } else {
-        player.loadVideoById({ videoId: item.id, startSeconds: 0 });
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    // YouTube IFrame API 로드
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-
-    window.onYouTubeIframeAPIReady = function () {
-      const first = currentItem || DEFAULT_ITEMS[0];
-      const playerVars = {
-        autoplay: 1,
-        playsinline: 1,
-        rel: 0,
-        modestbranding: 1,
-        controls: 0,
-        disablekb: 1,
-        iv_load_policy: 3,
-        hl: "ko",
-        cc_lang_pref: "ko",
-        origin: location.protocol.startsWith("http") ? location.origin : undefined
-      };
-      if (first.type === "playlist") {
-        playerVars.listType = "playlist";
-        playerVars.list = first.id;
-      }
-
-      player = new YT.Player("player", {
-        width: "100%",
-        height: "100%",
-        videoId: first.type === "video" ? first.id : undefined,
-        playerVars,
-        events: {
-          onReady: onPlayerReady,
-          onStateChange: onPlayerStateChange,
-          onError: onPlayerError
-        }
-      });
-    };
-
-    function onPlayerReady() {
-      playerReady = true;
-      showHint();
-      if (pendingLoad) {
-        const next = pendingLoad;
-        pendingLoad = null;
-        selectItem(next);
-      }
-    }
-
-    function onPlayerStateChange(e) {
-      isPlaying = (e.data === YT.PlayerState.PLAYING);
-      playPauseBtn.textContent = isPlaying ? "⏸ 멈춤" : "▶ 재생";
-      if (e.data === YT.PlayerState.ENDED && prefs.autoNext && !timerLocked) {
-        try { player.nextVideo(); } catch (err) {}
-      }
-    }
-
-    function onPlayerError(e) {
-      const code = e.data;
-      closeDrawer();
-      overlayIcon.textContent = "😢";
-      if (code === 153 || code === 150 || code === 101) {
-        overlayTitle.textContent = "이 영상은 바로 재생이 막혀 있어요";
-        overlayDesc.textContent = "유튜브 임베드 제한(코드 " + code + ")이에요. 다음 편이나 다른 채널을 눌러 주세요.";
-      } else {
-        overlayTitle.textContent = "잠깐 재생이 안 돼요";
-        overlayDesc.textContent = "오류 코드: " + code + " · 다음 편이나 다른 채널을 골라 주세요.";
-      }
-      overlayNextBtn.style.display = "inline-flex";
-      overlayExtBtn.style.display = "inline-flex";
-      overlayUnlockBtn.textContent = "채널 다시 고르기";
-      fullOverlay.classList.add("show");
-    }
-
-    overlayNextBtn.addEventListener("click", () => {
-      hideOverlay();
-      try { player?.nextVideo(); } catch (e) {}
-    });
-
-    overlayExtBtn.addEventListener("click", () => {
-      window.open(getExternalUrl(currentItem), "_blank", "noopener");
-    });
-
-    overlayUnlockBtn.addEventListener("click", () => {
-      if (timerLocked) {
-        openGate(() => {
-          setTimer(0);
-          timerLocked = false;
-          hideOverlay();
-          try { player?.playVideo(); } catch (e) {}
-        });
-      } else {
-        hideOverlay();
-        openDrawer();
-      }
-    });
-
-    // 리모컨 버튼
     document.getElementById("prevBtn").addEventListener("click", () => {
-      try { player?.previousVideo(); } catch (e) {}
-      resetDrawerAutoHide();
+      sendCmd("previousVideo");
+      closeDrawer();
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
-      try { player?.nextVideo(); } catch (e) {}
-      resetDrawerAutoHide();
+      sendCmd("nextVideo");
+      closeDrawer();
     });
 
     playPauseBtn.addEventListener("click", () => {
-      if (!playerReady || !player) return;
       if (isPlaying) {
-        player.pauseVideo();
+        sendCmd("pauseVideo");
+        isPlaying = false;
+        playPauseBtn.textContent = "▶ 재생";
       } else {
-        player.playVideo();
+        sendCmd("playVideo");
+        isPlaying = true;
+        playPauseBtn.textContent = "⏸ 멈춤";
+        closeDrawer();
       }
-      resetDrawerAutoHide();
     });
 
-    // 시청 타이머
+    // 타이머
     function setTimer(minutes) {
       clearInterval(timerTick);
       document.querySelectorAll(".timer-chip").forEach((b) => {
@@ -914,14 +760,9 @@
         timerEndAt = null;
         timerLocked = true;
         timerLabel.textContent = "종료";
-        closeDrawer();
-        try { player?.pauseVideo(); } catch (e) {}
-        overlayIcon.textContent = "🌙";
-        overlayTitle.textContent = "눈 쉬는 시간이에요!";
-        overlayDesc.textContent = "약속한 시간이 끝났어요. 물 한 잔 마시고 잠깐 쉬어요!";
-        overlayNextBtn.style.display = "none";
-        overlayExtBtn.style.display = "none";
-        overlayUnlockBtn.textContent = "부모님 확인으로 풀기";
+        drawer.classList.remove("open");
+        sendCmd("pauseVideo");
+        ytFrame.src = "about:blank";
         fullOverlay.classList.add("show");
         return;
       }
@@ -931,13 +772,19 @@
     }
 
     document.querySelectorAll(".timer-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setTimer(Number(btn.dataset.min));
-        resetDrawerAutoHide();
+      btn.addEventListener("click", () => setTimer(Number(btn.dataset.min)));
+    });
+
+    document.getElementById("overlayUnlockBtn").addEventListener("click", () => {
+      openGate(() => {
+        setTimer(0);
+        timerLocked = false;
+        fullOverlay.classList.remove("show");
+        openDrawer();
       });
     });
 
-    // 부모님 확인 모달
+    // 부모님 확인
     const gateModal = document.getElementById("gateModal");
     const gateQuestion = document.getElementById("gateQuestion");
     const gateAnswer = document.getElementById("gateAnswer");
@@ -968,12 +815,9 @@
     // 부모님 설정
     const settingsModal = document.getElementById("settingsModal");
     const manageList = document.getElementById("manageList");
-    const autoNextToggle = document.getElementById("autoNextToggle");
 
     document.getElementById("settingsBtn").addEventListener("click", () => {
-      clearTimeout(drawerTimer);
       openGate(() => {
-        autoNextToggle.checked = !!prefs.autoNext;
         renderManageList();
         settingsModal.classList.add("open");
       });
@@ -981,12 +825,6 @@
 
     document.getElementById("settingsClose").addEventListener("click", () => {
       settingsModal.classList.remove("open");
-      resetDrawerAutoHide();
-    });
-
-    autoNextToggle.addEventListener("change", () => {
-      prefs.autoNext = autoNextToggle.checked;
-      savePrefs(prefs);
     });
 
     function parseYouTubeUrl(raw) {
@@ -1034,7 +872,7 @@
       if (!confirm("기본 한국어 채널 9개로 되돌릴까요?")) return;
       items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
       saveItems(items);
-      selectItem(items[0]);
+      renderChannels();
       renderManageList();
     });
 
@@ -1054,16 +892,14 @@
           }
           items.splice(idx, 1);
           saveItems(items);
-          if (currentItem && currentItem.id === item.id) selectItem(items[0]);
-          else renderChannels();
+          renderChannels();
           renderManageList();
         });
         manageList.appendChild(row);
       });
     }
 
-    // 초기 렌더링
-    updateNowPlaying(currentItem);
+    renderChannels();
   </script>
 </body>
 </html>
