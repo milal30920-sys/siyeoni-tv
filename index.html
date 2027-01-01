@@ -566,7 +566,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "siyeoni_yt_remote_v6";
+    const STORAGE_KEY = "siyeoni_yt_remote_v7";
 
     const DEFAULT_VIDEOS = [
       // 티니핑TV 공식 한국어 본편
@@ -580,9 +580,80 @@
       { id: "DJ998RbjqqQ", cat: "티니핑", title: "캐치! 티니핑 52화 · 프린세스 베로니카", dur: "11:45" },
       { id: "yp9OikpYajs", cat: "티니핑", title: "레이서 하츄핑과 깡총핑의 탄생", dur: "11:32" },
 
-      // 유라야놀자 공식 한국어 단편
+      // 유라야놀자 공식 한국어 본편 (v7: 55편)
       { id: "qRsyFq9zepc", cat: "유라야놀자", title: "유라야놀자 · 두바이 쫀득쿠키 집에서 만들기", dur: "12:30" },
       { id: "zLVxAjgXaQo", cat: "유라야놀자", title: "유라야놀자 · 벌레잡이식물 자연친구", dur: "02:02" },
+      { id: "vOvPRpnXpF8", cat: "유라야놀자", title: "유라야놀자 · 공룡 모아보기! 공룡 좋아하는 사람 모두 모여라", dur: "33:25" },
+      { id: "pQWY6xwYOFs", cat: "유라야놀자", title: "유라야놀자 · 크리스마스 어드벤트 캘린더 팔찌 만들기", dur: "14:28" },
+      { id: "MCps6SOtdAo", cat: "유라야놀자", title: "유라야놀자 · 랜덤 파츠로 클리커 키보드 만들기", dur: "14:36" },
+      { id: "QQcGq-269pU", cat: "유라야놀자", title: "유라야놀자 · 먼작귀 입체 스티커 만들기", dur: "11:29" },
+      { id: "uUrbJ46HTJ0", cat: "유라야놀자", title: "유라야놀자 · 영원히 만질 수 있는 슬라임", dur: "13:03" },
+      { id: "rVeUVHVGDwM", cat: "유라야놀자", title: "유라야놀자 · 탄산 워터 말랑이 만들기", dur: "11:25" },
+      { id: "aeXRteXGGxA", cat: "유라야놀자", title: "유라야놀자 · 반짝이는 몰랑이 비누 만들기", dur: "12:06" },
+      { id: "NllOhFBCf_c", cat: "유라야놀자", title: "유라야놀자 · 반려돌 워리스톤 만들기", dur: "08:19" },
+      { id: "8xFnNFQ0sU4", cat: "유라야놀자", title: "유라야놀자 · 슬라임이랑 스퀴시를 합치면? 말랑 키링 만들기", dur: "13:26" },
+      { id: "bd9TpB7a5NM", cat: "유라야놀자", title: "유라야놀자 · 전자레인지로 3분 만에 쫀득쿠키", dur: "09:55" },
+      { id: "vikNLMzg5oE", cat: "유라야놀자", title: "유라야놀자 · 쫀득쫀득 바풍 슬라임 메이킷", dur: "10:58" },
+      { id: "pm-JNmwxt6Y", cat: "유라야놀자", title: "유라야놀자 · 쿠로미 오르골 & 마이멜로디 무드등 만들기", dur: "09:09" },
+      { id: "WjYqzucpvWA", cat: "유라야놀자", title: "유라야놀자 · 티니핑 만들기 3종세트 (브릭·종이구관인형·스퀴시)", dur: "14:02" },
+      { id: "H66cE31ONRs", cat: "유라야놀자", title: "유라야놀자 · 티니핑 쿠키 만들기", dur: "10:02" },
+      { id: "aoI_1NW6uQU", cat: "유라야놀자", title: "유라야놀자 · 종이로 티니핑 인형 만들기", dur: "08:07" },
+      { id: "V-jvAAOnX8Q", cat: "유라야놀자", title: "유라야놀자 · 새콤달콤 캐치! 티니핑 입체 스티커 만들기", dur: "08:42" },
+      { id: "zPlV6IgwDLE", cat: "유라야놀자", title: "유라야놀자 · 유라표 딸기케이크 만들기", dur: "09:49" },
+      { id: "MVRn_zOR62o", cat: "유라야놀자", title: "유라야놀자 · 산리오 캐릭터즈 마카롱 만들기", dur: "09:27" },
+      { id: "ekVmLsfcU90", cat: "유라야놀자", title: "유라야놀자 · 크리스마스 트리케이크 만들기", dur: "07:54" },
+      { id: "C7q22DSafpc", cat: "유라야놀자", title: "유라야놀자 · 산리오 캐릭터즈 초콜릿 만들기", dur: "08:32" },
+      { id: "jgKaXXOrOD0", cat: "유라야놀자", title: "유라야놀자 · 모래로 만드는 티니핑 젤리샌드", dur: "08:24" },
+      { id: "7olbVpd_S3w", cat: "유라야놀자", title: "유라야놀자 · 물 속에서 살아나는 시나모롤 아쿠아매직 놀이", dur: "10:05" },
+      { id: "b0japhi9tWc", cat: "유라야놀자", title: "유라야놀자 · 산리오 스퀴시 만들기 도안", dur: "08:54" },
+      { id: "31-ah_y67sA", cat: "유라야놀자", title: "유라야놀자 · 봄꽃 향기 가득 산리오 석고방향제 DIY", dur: "11:23" },
+      { id: "mEH77jpH4Wg", cat: "유라야놀자", title: "유라야놀자 · 산리오 키링에 내 사진 넣어 포토키링 만들기", dur: "13:26" },
+      { id: "B6vznXBct-4", cat: "유라야놀자", title: "유라야놀자 · 홀로그램 스티커로 나만의 키링 만들기", dur: "08:31" },
+      { id: "nseueKMEaVc", cat: "유라야놀자", title: "유라야놀자 · 집에서 컵빙수 만들기", dur: "11:29" },
+      { id: "JR6ro9KpQHo", cat: "유라야놀자", title: "유라야놀자 · 철판 아이스크림 만들기", dur: "08:49" },
+      { id: "Qx0fNcqRIW4", cat: "유라야놀자", title: "유라야놀자 · 스웨덴 캔디 직접 만들어 먹기", dur: "08:09" },
+      { id: "nRfuy3XhXB8", cat: "유라야놀자", title: "유라야놀자 · 1.9리터 초대형 킹푸딩 만들어 먹기", dur: "08:49" },
+      { id: "z7VjUg9FmHs", cat: "유라야놀자", title: "유라야놀자 · 손 젤리로 촉감놀이", dur: "09:22" },
+      { id: "bb-DaduvoXE", cat: "유라야놀자", title: "유라야놀자 · 산리오 불어펜으로 색칠놀이", dur: "12:56" },
+      { id: "K4Aj1WD8ddg", cat: "유라야놀자", title: "유라야놀자 · 대왕 빵 스퀴시 만들기", dur: "10:26" },
+      { id: "B7QhwS496QY", cat: "유라야놀자", title: "유라야놀자 · 알록달록 무지개 물탑 쌓기 과학놀이", dur: "08:55" },
+      { id: "lWaDqfAKrtA", cat: "유라야놀자", title: "유라야놀자 · 베이킹소다랑 식초로 과일 풍선 만들기", dur: "08:05" },
+      { id: "qV7F71XeVwU", cat: "유라야놀자", title: "유라야놀자 · 오산 버드파크에서 카피바라·앵무새 만나기", dur: "11:51" },
+      { id: "PuajaWR0bu4", cat: "유라야놀자", title: "유라야놀자 · 에버랜드 사파리월드 로스트밸리 투어", dur: "15:31" },
+      { id: "iRcyZRlGcFs", cat: "유라야놀자", title: "유라야놀자 · 에버랜드 산리오 친구들", dur: "13:12" },
+      { id: "iYzN1UOZjKE", cat: "유라야놀자", title: "유라야놀자 · 티니핑월드 다녀오기", dur: "11:26" },
+      { id: "qeNkzt16HY8", cat: "유라야놀자", title: "유라야놀자 · 뽀로로 테마파크 월미도점", dur: "17:58" },
+      { id: "qAs1CR2ErQ8", cat: "유라야놀자", title: "유라야놀자 · 아쿠아가든 수족관 카페", dur: "13:57" },
+      { id: "QEP1VN7h45M", cat: "유라야놀자", title: "유라야놀자 · 도심 속 눈썰매장에서 눈썰매 타기", dur: "12:27" },
+      { id: "3d1sLPQMH6M", cat: "유라야놀자", title: "유라야놀자 · 키자니아 직업체험 모아보기", dur: "29:19" },
+      { id: "zp-WL9yqA5A", cat: "유라야놀자", title: "유라야놀자 · 사랑의 하츄핑 고래보석 컴팩트 CD 노래", dur: "09:23" },
+      { id: "oLt6i-cwtgU", cat: "유라야놀자", title: "유라야놀자 · 사랑의 하츄핑 고래보석 랜덤 피규어 뽑기", dur: "11:26" },
+      { id: "UbCJ69n9f2E", cat: "유라야놀자", title: "유라야놀자 · 공룡알 랜덤 뽑기", dur: "09:33" },
+      { id: "c0ZQIN7Ty8g", cat: "유라야놀자", title: "유라야놀자 · 로열 티니핑 프린세스 랜덤 피규어 뽑기", dur: "11:04" },
+      { id: "hDrhDlKqH0Y", cat: "유라야놀자", title: "유라야놀자 · 슈팅스타 캐치! 티니핑 랜덤 워터키링 24종", dur: "12:03" },
+      { id: "cTqUUHBhZXs", cat: "유라야놀자", title: "유라야놀자 · 신기한 자연친구 모아보기 (벌레잡이식물·개미·개구리·고래)", dur: "46:59" },
+      { id: "Iepp4PS6a6o", cat: "유라야놀자", title: "유라야놀자 · 인기과학놀이 모아보기 45분", dur: "46:29" },
+      { id: "K0g6OiW1WCU", cat: "유라야놀자", title: "유라야놀자 · 스퀴시&말랑이 총집합 모아보기", dur: "44:19" },
+      { id: "KYSDPdzPtpM", cat: "유라야놀자", title: "유라야놀자 · 캐치 티니핑 모아보기 (랜덤 뽑기부터 티니핑월드까지)", dur: "50:26" },
+      { id: "Z9xYhPC5X_4", cat: "유라야놀자", title: "유라야놀자 · 호미곶 국립등대박물관 탐험", dur: "11:25" },
+
+      // 엘리가간다 (캐리TV 어드벤처 공식 '엘리가간다2' 한국어 본편, v7 신설 16편)
+      { id: "qXjI2X0ytfs", cat: "엘리가간다", title: "엘리가간다 · 이야기 할머니 동화 공연", dur: "08:26" },
+      { id: "Un88479pybY", cat: "엘리가간다", title: "엘리가간다 · 감정 쿠키 케이크 만들기", dur: "20:11" },
+      { id: "PvEDMGq7NLw", cat: "엘리가간다", title: "엘리가간다 · 식품체험관 1일 농부", dur: "21:08" },
+      { id: "kNoU8fH8Emk", cat: "엘리가간다", title: "엘리가간다 · 대왕 수제사탕 만들기", dur: "21:16" },
+      { id: "eYSEufpaQkI", cat: "엘리가간다", title: "엘리가간다 · 중미산 천문대 별자리 탐방", dur: "20:48" },
+      { id: "Q3cEabnitAo", cat: "엘리가간다", title: "엘리가간다 · 가챠샵 뽑기 도전", dur: "11:40" },
+      { id: "rgKrHCyay-s", cat: "엘리가간다", title: "엘리가간다 · 강아지 친구 만들기", dur: "21:16" },
+      { id: "sHE4BZj9OJM", cat: "엘리가간다", title: "엘리가간다 · 한국영화박물관 탐방", dur: "20:22" },
+      { id: "VIaHRGyFNvw", cat: "엘리가간다", title: "엘리가간다 · 자동차 박물관 몰아보기", dur: "40:14" },
+      { id: "9VjsX1G7qZ0", cat: "엘리가간다", title: "엘리가간다 · 동두천 놀자숲 야외 놀이터", dur: "22:44" },
+      { id: "acreYlp1qAc", cat: "엘리가간다", title: "엘리가간다 · 캘리클럽 초대형 실내 놀이터", dur: "20:54" },
+      { id: "5qnK5t1sWYA", cat: "엘리가간다", title: "엘리가간다 · 피겨 스케이팅 도전", dur: "17:24" },
+      { id: "Fh_2El8W6wQ", cat: "엘리가간다", title: "엘리가간다 · 워터킹덤 실내 워터파크", dur: "22:30" },
+      { id: "hQ2Q1vbCqF4", cat: "엘리가간다", title: "엘리가간다 · 챔피언1250 실내 놀이터", dur: "20:11" },
+      { id: "QOXrwrGGkyI", cat: "엘리가간다", title: "엘리가간다 · BMW 드라이빙 센터 나만의 자동차", dur: "21:28" },
+      { id: "-cjYK0eXb-A", cat: "엘리가간다", title: "엘리가간다 · 똑똑한 미미 컴퓨터", dur: "10:04" },
 
       // 뽀로로 공식 한국어 본편
       { id: "p2bfp5dt1Yg", cat: "뽀로로", title: "뽀로로 9기 · 아기가 된 뽀로로 풀버전", dur: "44:06" },
@@ -602,7 +673,6 @@
       { id: "qqvnqTHWZ_E", cat: "캐리앤토이", title: "캐리 · 초대형 솜사탕 만들기 놀이", dur: "09:53" },
       { id: "sx-WizG0z2Y", cat: "캐리앤토이", title: "캐리 · 토이저러스 장난감 매장 구경", dur: "10:56" },
       { id: "WWwHRiqf9PA", cat: "캐리앤토이", title: "캐리 · 킨더조이 장난감 놀이", dur: "16:25" },
-      { id: "-cjYK0eXb-A", cat: "캐리앤토이", title: "엘리 · 똑똑한 미미 컴퓨터", dur: "10:04" },
 
       // 브레드이발소
       { id: "-RaoOoVGJ7s", cat: "브레드이발소", title: "브레드이발소 시즌5 · 5~6화 모아보기", dur: "1:03:56" },
